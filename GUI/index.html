@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drac — VPN Hotspot</title>
+
+  <!-- Local Windows UI font stack (avoids external network font stalls at launch) -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Main Fixed 420x640 Frameless App Shell -->
+  <div id="appShell" class="app-shell" data-state="idle">
+    <!-- 1. CUSTOM FRAMELESS TITLEBAR -->
+    <header class="titlebar">
+      <div class="titlebar-drag pywebview-drag-region">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <circle cx="12" cy="11" r="2.2" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <h1 class="brand-title">Drac</h1>
+        <span class="version-badge">v1.0</span>
+        <span class="brand-by">By Dracule</span>
+      </div>
+
+      <div class="titlebar-controls">
+        <button
+          id="trayBtn"
+          type="button"
+          class="titlebar-btn"
+          title="Hide to Tray"
+          aria-label="Hide to Tray"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+            <polyline points="8 11 12 15 16 11" />
+            <line x1="12" y1="4" x2="12" y2="15" />
+          </svg>
+        </button>
+
+        <button
+          id="minimizeBtn"
+          type="button"
+          class="titlebar-btn"
+          title="Minimize"
+          aria-label="Minimize"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="6" y1="12" x2="18" y2="12" />
+          </svg>
+        </button>
+
+        <button
+          id="closeBtn"
+          type="button"
+          class="titlebar-btn titlebar-btn-close"
+          title="Close"
+          aria-label="Close"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN VERTICAL STACK -->
+    <main class="app-main">
+      <!-- Compact Status Pill -->
+      <div class="status-row">
+        <div id="statusPill" class="status-pill" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusPillText">Stopped</span>
+        </div>
+      </div>
+
+      <!-- 2. HERO POWER BUTTON -->
+      <section class="hero-section" aria-label="Hotspot Power Control">
+        <div class="power-btn-wrap">
+          <div class="power-glow-ring" aria-hidden="true"></div>
+          <button
+            id="powerBtn"
+            type="button"
+            class="power-btn"
+            aria-label="Start VPN Hotspot"
+            aria-pressed="false"
+          >
+            <svg class="power-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v10" />
+              <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="hero-labels">
+          <div id="heroTitle" class="hero-state-title">Tap to Share VPN</div>
+          <div id="heroSub" class="hero-state-sub">Ready to broadcast securely</div>
+        </div>
+      </section>
+
+      <!-- 3. HOTSPOT CREDENTIALS CARD -->
+      <section class="card" aria-label="Hotspot Credentials">
+        <div class="field-group">
+          <div class="field-header">
+            <label for="ssidInput" class="field-label">Network Name (SSID)</label>
+            <span id="ssidHint" class="validation-hint"></span>
+          </div>
+          <div class="input-wrap">
+            <input
+              id="ssidInput"
+              type="text"
+              class="text-input"
+              value="Drac-VPN"
+              maxlength="32"
+              placeholder="Enter hotspot name"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-header">
+            <label for="passwordInput" class="field-label">Password</label>
+            <span id="passwordHint" class="validation-hint valid">✓ 8+ chars</span>
+          </div>
+          <div class="input-wrap">
+            <input
+              id="passwordInput"
+              type="password"
+              class="text-input has-trailing-btn"
+              value="drac-secure-99"
+              maxlength="63"
+              placeholder="Minimum 8 characters"
+              autocomplete="off"
+            />
+            <button
+              id="togglePasswordBtn"
+              type="button"
+              class="icon-btn-trailing"
+              aria-label="Show password"
+              title="Show password"
+            >
+              <svg id="eyeIconShow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg id="eyeIconHide" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.8 21.8 0 0 1 5.06-5.94" />
+                <path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a21.8 21.8 0 0 1-2.16 3.19" />
+                <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. TUNNEL ADAPTER & RELIABILITY OPTIONS CARD -->
+      <section class="card" aria-label="Tunnel Adapter Selection">
+        <div class="card-row-header">
+          <span class="card-title">Tunnel Adapter</span>
+
+          <div id="modeSwitch" class="segmented-control" data-mode="auto" role="group" aria-label="Adapter detection mode">
+            <div class="segmented-thumb" aria-hidden="true"></div>
+            <button id="modeAutoBtn" type="button" class="segment-btn" aria-pressed="true">Auto-Detect</button>
+            <button id="modeManualBtn" type="button" class="segment-btn" aria-pressed="false">Manual</button>
+          </div>
+        </div>
+
+        <div id="autoAdapterChip" class="adapter-chip">
+          <div class="adapter-chip-left">
+            <span class="adapter-chip-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="6" rx="2" />
+                <rect x="2" y="14" width="20" height="6" rx="2" />
+                <line x1="6" y1="7" x2="6.01" y2="7" />
+                <line x1="6" y1="17" x2="6.01" y2="17" />
+              </svg>
+            </span>
+            <span id="detectedAdapterLabel" class="adapter-chip-text">
+              Detected: <strong>Scanning...</strong>
+            </span>
+          </div>
+
+          <button
+            id="refreshAdaptersBtn"
+            type="button"
+            class="refresh-btn"
+            title="Refresh network adapters"
+            aria-label="Refresh network adapters"
+          >
+            <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="manualAdapterWrap" class="select-wrap hidden">
+          <select id="adapterSelect" class="adapter-select" aria-label="Select network adapter">
+            <option value="">Loading adapters...</option>
+          </select>
+          <span class="select-chevron" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </span>
+        </div>
+
+        <!-- Compact DNS auto-fix indicator + collapsed Advanced section (default off) -->
+        <div id="dnsAutoRow" class="dns-auto-row">
+          <span class="dns-auto-dot" aria-hidden="true"></span>
+          <span id="dnsAutoLabel">Transparent DNS: <strong>Full Auto</strong></span>
+        </div>
+
+        <details id="advancedDetails" class="advanced-details">
+          <summary class="advanced-summary">Advanced</summary>
+          <div class="advanced-body">
+            <label class="mini-mtu" title="Sharing Engine: Auto uses Windows ICS without any dialog (Windows' own hotspot pairing first, then HNetCfg COM) and switches to WinDivert L3 NAT by itself whenever ICS cannot be enabled">
+              <span>Engine</span>
+              <select id="shareModeSelect" aria-label="Sharing Engine">
+                <option value="ics" selected>Auto (ICS → NAT)</option>
+                <option value="nat">WinDivert L3 NAT</option>
+                <option value="ics_only">Windows ICS Only</option>
+              </select>
+            </label>
+            <label class="mini-mtu" title="Leave Auto (Unchanged) unless diagnostics show fragmentation">
+              <span>MTU</span>
+              <select id="mtuSelect" aria-label="Target hotspot MTU">
+                <option value="0" selected>Auto</option>
+                <option value="1280">1280</option>
+                <option value="1360">1360</option>
+                <option value="1420">1420</option>
+              </select>
+            </label>
+            <label class="mini-mtu" title="DNS Handling: Full Auto detects v2rayN/Xray/Clash proxy-TUN (Bypass) vs WireGuard/OpenVPN (Multi-DNS + safe fallback); Multi-DNS enforces tunnel DNS; No DNS leaves OS/VPN DNS untouched">
+              <span>DNS</span>
+              <select id="dnsPolicySelect" aria-label="DNS Mode">
+                <option value="full_auto" selected>Full Auto</option>
+                <option value="auto">Multi-DNS</option>
+                <option value="none">No DNS (Bypass)</option>
+              </select>
+            </label>
+            <label class="mini-toggle" title="Block forwarded UDP/443 on hotspot so apps fall back to TCP/HTTPS if QUIC stalls">
+              <input id="blockQuicCheck" type="checkbox" />
+              <span>Block QUIC</span>
+            </label>
+            <label class="mini-toggle mini-toggle-wide" title="Fallback only: if the live check of the Windows DNS relay on 192.168.137.1:53 fails, hotspot client DNS is served through WinDivert straight to tunnel DNS (1.1.1.1). Never touches the host's own DNS or Drac's checks">
+              <input id="windivertDnsCheck" type="checkbox" />
+              <span>WinDivert DNS Redirect (Tier 2)</span>
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <!-- Subtle body-integrated tip centered in the lower area -->
+      <div id="dnsBodyTip" class="dns-body-tip" aria-label="Recommended DNS guide">
+        <div>Recommended DNS (handled by <strong>Full Auto</strong>):</div>
+        <div>• WireGuard / OpenVPN → <strong>Multi-DNS</strong> &nbsp;|&nbsp; • v2rayN / Xray → <strong>DNS Off</strong></div>
+      </div>
+    </main>
+
+    <!-- Compact Warning Banner (preflight conflicts, WireGuard kill-switch, watchdog drift) -->
+    <div id="warningBanner" class="warning-banner hidden" role="status">
+      <div id="warningBannerText" class="warning-banner-text"></div>
+      <button id="dismissWarningBtn" type="button" class="warning-banner-close" title="Dismiss" aria-label="Dismiss warning">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18" />
+          <line x1="18" y1="6" x2="6" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Expandable Full Error Banner with One-Click Export Redacted Diagnostics -->
+    <div id="errorBanner" class="error-banner hidden" role="status">
+      <div class="error-banner-body">
+        <div id="errorBannerText" class="error-banner-text"></div>
+        <div class="error-banner-actions">
+          <button id="exportDiagBtn" type="button" class="diag-export-btn" title="Save redacted JSON diagnostic bundle">
+            Export Diagnostics
+          </button>
+          <button id="openNcpaBtn" type="button" class="diag-export-btn hidden" title="Open Network Connections (ncpa.cpl) and auto-continue once sharing is checked">
+            Enable via Network Connections
+          </button>
+          <button id="pauseVpnsBtn" type="button" class="diag-export-btn hidden" title="Temporarily pause conflicting VPN services for this session; restored on Stop/Exit">
+            Pause VPNs &amp; Retry
+          </button>
+        </div>
+      </div>
+      <button id="dismissErrorBtn" type="button" class="error-banner-close" title="Dismiss" aria-label="Dismiss error">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18" />
+          <line x1="18" y1="6" x2="6" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- 5. MINIMAL STATUS FOOTER -->
+    <footer class="app-footer">
+      <div class="leak-status" title="DNS, DoT, IPv6, and Forwarding Leak Protection">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path id="shieldCheckPath" d="M9 12l2 2 4-4" />
+        </svg>
+        <span id="leakStatusText">Leak Protection: Off</span>
+      </div>
+
+      <div id="footerMessage" class="footer-message" role="alert">
+        Ready
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
